@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_hr_expense_travel_monthly">
+        <t t-call="web.html_container">
+            <t t-foreach="report_lines" t-as="line">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <h2>
+                            Potni stroški
+                        </h2>
+                        <h4>
+                            <span t-esc="line['employee'].name"/> -
+                            <span t-esc="line['month_name']"/> <span t-esc="line['year']"/>
+                        </h4>
+
+                        <table class="table o_main_table" style="margin-top: 16px; font-size: 10px;">
+                            <thead>
+                                <tr>
+                                    <th><b>Datum</b></th>
+                                    <th><b>Odhod</b></th>
+                                    <th><b>Prihod</b></th>
+                                    <th><b>Od</b></th>
+                                    <th><b>Do</b></th>
+                                    <th><b>Razlog</b></th>
+                                    <th class="text-end"><b>Km</b></th>
+                                    <th class="text-end"><b>Cena/km</b></th>
+                                    <th class="text-end"><b>Znesek</b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="line['expenses']" t-as="expense">
+                                    <td>
+                                        <!-- <span t-esc="expense.date"/> -->
+                                        <span t-if="expense.departure_date"
+                                              t-esc="expense.departure_date"
+                                              t-options='{"widget": "date"}'/>
+                                    </td>
+                                    <td>
+                                        <span t-if="expense.departure_date"
+                                              t-esc="expense.departure_date"
+                                              t-options='{"widget": "datetime"}'/>
+                                    </td>
+                                    <td>
+                                        <span t-if="expense.arrival_date"
+                                              t-esc="expense.arrival_date"
+                                              t-options='{"widget": "datetime"}'/>
+                                    </td>
+                                    <td><span t-esc="expense.travel_from"/></td>
+                                    <td><span t-esc="expense.travel_to"/></td>
+                                    <td><span t-esc="expense.travel_reason"/></td>
+                                    <td class="text-end">
+                                        <span t-esc="'%.2f' % expense.distance_km"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-esc="'%.4f' % expense.price_per_km"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-esc="expense.travel_total_amount"
+                                              t-options='{"widget": "monetary", "display_currency": line["currency"]}'/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="border-black" style="font-weight: bold;">
+                                    <td colspan="6" class="text-end">Skupaj</td>
+                                    <td class="text-end">
+                                        <span t-esc="'%.2f' % line['total_distance']"/>
+                                    </td>
+                                    <td/>
+                                    <td class="text-end">
+                                        <span t-esc="line['total_amount']"
+                                              t-options='{"widget": "monetary", "display_currency": line["currency"]}'/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <p t-if="not line['expenses']">
+                            Za izbrano obdobje ni potnih stroškov
+                        </p>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

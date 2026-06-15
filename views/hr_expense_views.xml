@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─────────────────────────────────────────────
+         Expense form view: add "Travel Expense" toggle
+         and a dedicated group of travel fields that is
+         only visible when the toggle is checked.
+         ───────────────────────────────────────────── -->
+    <record id="hr_expense_view_form_travel" model="ir.ui.view">
+        <field name="name">hr.expense.view.form.travel</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add the toggle right after the product/category field -->
+            <xpath expr="//field[@name='manager_id']" position="after">
+                <field name="is_travel_expense" invisible="True"/>
+            </xpath>
+
+            <!-- Add a dedicated "Travel Information" group, shown only
+                 when "Travel Expense" is checked. Placed after the
+                 field that holds the standard total amount. -->
+            <xpath expr="//field[@name='product_id']" position="after">
+                <group string="Travel Information" invisible="not is_travel_expense">
+                        <field name="travel_from"/>
+                        <field name="travel_to"/>
+                        <field name="travel_reason"/>
+                        <field name="departure_date"/>
+                        <field name="arrival_date"/>
+                        <field name="distance_km"/>
+                        <field name="price_per_km"/>
+                        <field name="travel_total_amount" widget="monetary"/>
+                </group>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ─────────────────────────────────────────────
+         Expense list view: optional columns for quick
+         identification of travel expenses.
+         ───────────────────────────────────────────── -->
+    <record id="hr_expense_view_tree_travel" model="ir.ui.view">
+        <field name="name">hr.expense.view.tree.travel</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.view_expenses_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='total_amount']" position="before">
+                <field name="is_travel_expense" optional="hide"/>
+                <field name="travel_from" optional="hide"/>
+                <field name="travel_to" optional="hide"/>
+                <field name="distance_km" optional="hide" string="Distance (km)"/>
+                <field name="travel_total_amount" optional="hide" string="Travel Amount"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ─────────────────────────────────────────────
+         Search view: allow filtering on travel expenses
+         ───────────────────────────────────────────── -->
+    <record id="hr_expense_view_search_travel" model="ir.ui.view">
+        <field name="name">hr.expense.view.search.travel</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_search"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//search" position="inside">
+                <filter name="filter_travel_expenses"
+                        string="Travel Expenses"
+                        domain="[('is_travel_expense', '=', True)]"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
