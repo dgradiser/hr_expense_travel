@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- Form view: show the checkbox                                 -->
+    <!-- ============================================================ -->
+    <record id="view_order_form_hide_from_list" model="ir.ui.view">
+        <field name="name">sale.order.form.hide.from.list</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="hide_from_list"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Search view: add filters                                     -->
+    <!-- ============================================================ -->
+    <record id="view_sales_order_filter_hide_from_list" model="ir.ui.view">
+        <field name="name">sale.order.search.hide.from.list</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <filter name="my_sale_orders_filter" position="after">
+                <separator/>
+                <filter string="Hidden from List"
+                        name="filter_hidden_from_list"
+                        domain="[('hide_from_list', '=', True)]"/>
+                <filter string="Visible in List"
+                        name="filter_visible_in_list"
+                        domain="[('hide_from_list', '=', False)]"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- List view: optional column (so you can see the flag)         -->
+    <!-- ============================================================ -->
+    <record id="sale_order_tree_hide_from_list" model="ir.ui.view">
+        <field name="name">sale.order.list.hide.from.list</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="hide_from_list" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- ACTIONS: exclude hidden records by default                   -->
+    <!-- ============================================================ -->
+
+    <!-- Quotations action -->
+    <record id="action_quotations" model="ir.actions.act_window">
+        <field name="name">Quotations</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="domain">[('hide_from_list', '=', False)]</field>
+        <field name="context">{
+            'search_default_my_quotation': 1,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new quotation, the first step of a new sale!
+            </p>
+        </field>
+    </record>
+
+    <!-- Sales Orders action -->
+    <record id="action_orders" model="ir.actions.act_window">
+        <field name="name">Sales Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="domain">[('state', 'not in', ('draft', 'sent', 'cancel')), ('hide_from_list', '=', False)]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new quotation, the first step of a new sale!
+            </p>
+            <p>
+                Once the quotation is confirmed, it becomes a sales order.
+                You will be able to create an invoice and collect the payment.
+            </p>
+        </field>
+    </record>
+
+</odoo>
